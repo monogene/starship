@@ -1,0 +1,68 @@
+FROM rust:1.90-bookworm
+
+# System-level build deps
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    # Core utils
+    curl wget ca-certificates gnupg lsb-release \
+    git git-lfs \
+    build-essential pkg-config cmake \
+    # For various starship modules
+    python3 python3-pip python3-venv \
+    lua5.4 \
+    perl \
+    php-cli \
+    ruby \
+    nodejs npm \
+    golang-go \
+    openjdk-17-jdk-headless \
+    # Shell environments for testing init
+    bash zsh fish \
+    # Misc tools used by modules
+    jq unzip zip \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install kubectl (for kubernetes module)
+RUN curl -fsSL "https://dl.k8s.io/release/$(curl -fsSL https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl" \
+    -o /usr/local/bin/kubectl && chmod +x /usr/local/bin/kubectl
+
+# Install terraform (for terraform module)
+RUN TERRAFORM_VERSION=1.10.5 && \
+    curl -fsSL "https://releases.hashicorp.com/terraform/${TERRAFORM_VERSION}/terraform_${TERRAFORM_VERSION}_linux_amd64.zip" -o /tmp/tf.zip && \
+    unzip /tmp/tf.zip -d /usr/local/bin && rm /tmp/tf.zip
+
+# Install Rust dev tooling
+RUN rustup component add rustfmt clippy rust-src
+
+WORKDIR /starship
+
+# Copy source
+COPY . .
+
+# Build in debug mode (fast rebuild, debug symbols retained)
+RUN cargo build 2>&1 | tee /tmp/build.log
+
+# Put the debug binary on PATH
+ENV PATH="/starship/target/debug:${PATH}"
+
+# --- Runtime config ---
+
+# Starship config (bind-mounted at runtime; this is the fallback baked into the image)
+ENV STARSHIP_CONFIG=/starship/docker/starship.toml
+
+# Debug / verbose logging
+ENV RUST_LOG=debug
+ENV RUST_BACKTRACE=1
+# starship's own internal tracing level
+ENV STARSHIP_LOG=trace
+
+# Log directory (host mounts here)
+RUN mkdir -p /logs
+ENV STARSHIP_LOG_FILE=/logs/starship.log
+
+VOLUME ["/logs"]
+
+COPY docker/entrypoint.sh /entrypoint.sh
+RUN chmod +x /entrypoint.sh
+
+ENTRYPOINT ["/entrypoint.sh"]
+CMD ["bash"]

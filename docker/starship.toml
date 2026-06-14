@@ -1,0 +1,121 @@
+# Starship dev/test config
+# This file is loaded inside the Docker container.
+# Add/remove module sections here to test different modules.
+
+"$schema" = 'https://starship.rs/config-schema.json'
+
+format = """
+[┌─](bold green)$username$hostname$directory$git_branch$git_status$git_commit\
+$rust$nodejs$python$golang$java$ruby$php$lua$perl\
+$kubernetes$terraform$docker_context\
+$cmd_duration$status
+[└─](bold green)$character"""
+
+# ── Identity ──────────────────────────────────────────────────────────────────
+[username]
+show_always = true
+format = "[$user]($style) "
+style_user = "bold cyan"
+
+[hostname]
+ssh_only = false
+format = "[@$hostname](bold yellow) "
+
+# ── Navigation ────────────────────────────────────────────────────────────────
+[directory]
+truncation_length = 5
+truncate_to_repo = true
+style = "bold blue"
+
+# ── Git ───────────────────────────────────────────────────────────────────────
+[git_branch]
+format = "[$symbol$branch(:$remote_branch)]($style) "
+symbol = " "
+style = "bold purple"
+
+[git_status]
+format = '([\[$all_status$ahead_behind\]]($style) )'
+style = "bold red"
+
+[git_commit]
+commit_hash_length = 7
+format = '[\($hash$tag\)]($style) '
+
+[git_metrics]
+disabled = false
+
+# ── Languages ─────────────────────────────────────────────────────────────────
+[rust]
+format = "[$symbol($version )]($style)"
+symbol = "🦀 "
+style = "bold orange"
+
+[nodejs]
+format = "[$symbol($version )]($style)"
+symbol = "⬢ "
+
+[python]
+format = '[${symbol}${pyenv_prefix}(${version} )(\($virtualenv\) )]($style)'
+symbol = "🐍 "
+
+[golang]
+format = "[$symbol($version )]($style)"
+symbol = "🐹 "
+
+[java]
+format = "[$symbol($version )]($style)"
+symbol = "☕ "
+
+[ruby]
+format = "[$symbol($version )]($style)"
+symbol = "💎 "
+
+[php]
+format = "[$symbol($version )]($style)"
+symbol = "🐘 "
+
+[lua]
+format = "[$symbol($version )]($style)"
+
+[perl]
+format = "[$symbol($version )]($style)"
+
+# ── DevOps ────────────────────────────────────────────────────────────────────
+[kubernetes]
+disabled = false
+format = '[$symbol$context( \($namespace\))]($style) '
+symbol = "☸ "
+
+[terraform]
+format = "[$symbol$workspace]($style) "
+symbol = "💠 "
+
+[docker_context]
+format = "[$symbol$context]($style) "
+symbol = "🐳 "
+
+# ── System ────────────────────────────────────────────────────────────────────
+[cmd_duration]
+min_time = 0
+format = "took [$duration]($style) "
+style = "bold yellow"
+
+[status]
+disabled = false
+format = '[$symbol$status]($style) '
+symbol = "✖ "
+style = "bold red"
+
+[memory_usage]
+disabled = false
+threshold = -1
+format = "[$symbol${ram}( | ${swap})]($style) "
+
+[time]
+disabled = false
+format = "[$time]($style) "
+time_format = "%T"
+
+[character]
+success_symbol = "[❯](bold green)"
+error_symbol = "[❯](bold red)"

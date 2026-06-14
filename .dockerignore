@@ -1,0 +1,6 @@
+target/
+docker/logs/
+*.log
+.git/
+docs/
+media/

@@ -1,0 +1,38 @@
+services:
+  starship-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    image: starship-dev:local
+    container_name: starship-dev
+
+    # Interactive shell by default
+    stdin_open: true
+    tty: true
+
+    environment:
+      # Starship config inside the container
+      STARSHIP_CONFIG: /starship/docker/starship.toml
+
+      # Debug / trace logging
+      RUST_LOG: debug
+      RUST_BACKTRACE: "1"
+      STARSHIP_LOG: trace
+
+      # Log output destination (maps to the volume below)
+      STARSHIP_LOG_FILE: /logs/starship.log
+
+    volumes:
+      # Live-reload source so you can edit locally and rebuild inside the container
+      - .:/starship
+
+      # Persistent log directory on the host  →  /logs inside the container
+      - ./docker/logs:/logs
+
+      # Persist Cargo's build cache across container rebuilds
+      - starship-cargo-cache:/usr/local/cargo/registry
+      - starship-target-cache:/starship/target
+
+volumes:
+  starship-cargo-cache:
+  starship-target-cache:
